@@ -37,3 +37,5 @@ pip install -r app/requirements-dev.txt && pytest -v
 
 ## Git тармақтары
 `main` — тұрақты нұсқа, `feature/*` — жаңа функциялар, PR арқылы main-ге қосылады.
+
+Демо: ./scripts/demo.sh

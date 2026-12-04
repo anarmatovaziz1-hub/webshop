@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16.4-alpine
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./app/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 256m
+    # порт сыртқа ашылмайды: ДҚ тек ішкі желіде
+
+  app:
+    build: .
+    image: webshop-app:1.0
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    networks:
+      - backend
+      - frontend
+    mem_limit: 256m
+
+networks:
+  backend:
+    internal: true   # ДҚ желісі сыртқы әлемнен оқшауланған
+  frontend:
+
+volumes:
+  pgdata:
